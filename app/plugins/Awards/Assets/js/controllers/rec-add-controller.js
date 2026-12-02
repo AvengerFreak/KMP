@@ -188,15 +188,25 @@ class AwardsRecommendationAddForm extends Controller {
             return groups;
         }, {});
 
-        // Create grouped list with domain headers
+        // Create grouped list with domain headers in a white box
         const wrapper = document.createElement('div');
-        wrapper.className = 'award-search-results';
+        wrapper.className = 'award-search-results border border-light-subtle rounded p-3 bg-white';
 
         Object.entries(groupedByDomain).forEach(([domainName, group]) => {
             // Domain header
             const domainHeader = document.createElement('h6');
             domainHeader.className = 'mt-3 mb-2 text-muted fw-bold';
-            domainHeader.textContent = domainName;
+            // Format as "Kingdom · Chivalric" if not already
+            if (!domainName.includes('·')) {
+                const parts = domainName.split(' ');
+                if (parts.length >= 2) {
+                    domainHeader.textContent = `${parts[0]} · ${parts.slice(1).join(' ')}`;
+                } else {
+                    domainHeader.textContent = domainName;
+                }
+            } else {
+                domainHeader.textContent = domainName;
+            }
             wrapper.appendChild(domainHeader);
 
             // Award list for this domain
@@ -206,7 +216,7 @@ class AwardsRecommendationAddForm extends Controller {
             group.awards.forEach(option => {
                 const award = option.award;
                 const listItem = document.createElement('button');
-                listItem.className = 'list-group-item list-group-item-action';
+                listItem.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
                 listItem.setAttribute('type', 'button');
                 listItem.setAttribute('data-action', 'click->awards-rec-add#selectAwardFromSearch');
                 listItem.setAttribute('data-award-id', award.id);
@@ -271,7 +281,8 @@ class AwardsRecommendationAddForm extends Controller {
         this.updateGatherings(awardId);
 
         // Announce to screen readers
-        const awardName = button.querySelector('.fw-bold').textContent;
+        const awardNameDiv = button.querySelector('.fw-bold');
+        const awardName = awardNameDiv ? awardNameDiv.textContent : awardData.name;
         this.announceToScreenReader(`${awardName} selected`);
     }
 
