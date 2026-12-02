@@ -185,7 +185,7 @@ class AwardsRecommendationAddForm extends Controller {
             return groups;
         }, {});
 
-        // Create grouped list
+        // Create grouped list with domain headers
         const wrapper = document.createElement('div');
         wrapper.className = 'award-search-results';
 
@@ -213,6 +213,8 @@ class AwardsRecommendationAddForm extends Controller {
                 const awardName = document.createElement('div');
                 awardName.className = 'fw-bold';
                 awardName.textContent = award.name;
+                awardName.style.whiteSpace = 'normal';
+                awardName.style.overflow = 'visible';
 
                 const awardLevel = document.createElement('small');
                 awardLevel.className = 'text-muted';
