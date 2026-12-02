@@ -53,6 +53,7 @@ class AwardsRecommendationAddForm extends Controller {
 
         // Set a new debounce timer (200ms delay for responsive feel)
         this.searchDebounceTimer = setTimeout(() => {
+            this.currentPage = 1;
             this.updateAwardListBySearch(searchTerm);
             this.searchDebounceTimer = null;
         }, 200);
@@ -63,12 +64,14 @@ class AwardsRecommendationAddForm extends Controller {
         event.preventDefault();
         this.searchInputTarget.value = '';
         this.domainFilterTarget.value = '';
+        this.currentPage = 1;
         this.updateAwardListBySearch('');
     }
 
     /** Handle domain filter change. */
     onDomainFilterChange(event) {
         const searchTerm = this.searchInputTarget.value.trim();
+        this.currentPage = 1;
         this.updateAwardListBySearch(searchTerm);
     }
 
@@ -160,7 +163,7 @@ class AwardsRecommendationAddForm extends Controller {
         }
     }
 
-    /** Update the award dropdown with formatted options grouped by domain, limited to 10 total. */
+    /** Update the award dropdown with formatted options grouped by domain, with pagination. */
     updateAwardDropdown(awardOptions) {
         const container = this.awardDescriptionsTarget;
         container.innerHTML = '';
@@ -174,8 +177,11 @@ class AwardsRecommendationAddForm extends Controller {
             return;
         }
 
-        // Limit to 10 awards total
-        const displayOptions = awardOptions.slice(0, 10);
+        // Calculate pagination
+        const totalPages = Math.ceil(awardOptions.length / this.resultsPerPage);
+        const startIndex = (this.currentPage - 1) * this.resultsPerPage;
+        const endIndex = Math.min(startIndex + this.resultsPerPage, awardOptions.length);
+        const displayOptions = awardOptions.slice(startIndex, endIndex);
 
         // Group awards by domain
         const groupedByDomain = displayOptions.reduce((groups, option) => {
@@ -188,9 +194,9 @@ class AwardsRecommendationAddForm extends Controller {
             return groups;
         }, {});
 
-        // Create grouped list with domain headers in a white box
+        // Create grouped list with domain headers in a white box connected to search bar
         const wrapper = document.createElement('div');
-        wrapper.className = 'award-search-results border border-light-subtle rounded p-3 bg-white';
+        wrapper.className = 'award-search-results border border-light-subtle rounded bg-white';
 
         Object.entries(groupedByDomain).forEach(([domainName, group]) => {
             // Domain header
@@ -241,14 +247,60 @@ class AwardsRecommendationAddForm extends Controller {
             wrapper.appendChild(awardList);
         });
 
+        // Pagination controls
+        if (totalPages > 1) {
+            const pagination = document.createElement('div');
+            pagination.className = 'd-flex justify-content-between align-items-center mt-3 pt-2 border-top';
+
+            const prevButton = document.createElement('button');
+            prevButton.className = 'btn btn-sm btn-outline-secondary';
+            prevButton.textContent = 'Previous';
+            prevButton.disabled = this.currentPage === 1;
+            prevButton.setAttribute('data-action', 'click->awards-rec-add#previousPage');
+
+            const pageInfo = document.createElement('span');
+            pageInfo.className = 'text-muted small';
+            pageInfo.textContent = `${startIndex + 1}-${endIndex} of ${awardOptions.length}`;
+
+            const nextButton = document.createElement('button');
+            nextButton.className = 'btn btn-sm btn-outline-secondary';
+            nextButton.textContent = 'Next';
+            nextButton.disabled = this.currentPage === totalPages;
+            nextButton.setAttribute('data-action', 'click->awards-rec-add#nextPage');
+
+            pagination.appendChild(prevButton);
+            pagination.appendChild(pageInfo);
+            pagination.appendChild(nextButton);
+            wrapper.appendChild(pagination);
+        }
+
         // Match count footer
         const matchCount = document.createElement('div');
         matchCount.className = 'text-muted small mt-2';
-        const shown = Math.min(awardOptions.length, 10);
-        matchCount.textContent = `${shown} of ${awardOptions.length} match${awardOptions.length !== 1 ? 'es' : ''}`;
+        matchCount.textContent = `${awardOptions.length} match${awardOptions.length !== 1 ? 'es' : ''} total`;
         wrapper.appendChild(matchCount);
 
         container.appendChild(wrapper);
+    }
+
+    /** Go to previous page of results. */
+    previousPage(event) {
+        event.preventDefault();
+        if (this.currentPage > 1) {
+            this.currentPage--;
+            this.updateAwardListBySearch(this.searchInputTarget.value.trim());
+        }
+    }
+
+    /** Go to next page of results. */
+    nextPage(event) {
+        event.preventDefault();
+        const totalResults = this.allAwards.length;
+        const totalPages = Math.ceil(totalResults / this.resultsPerPage);
+        if (this.currentPage < totalPages) {
+            this.currentPage++;
+            this.updateAwardListBySearch(this.searchInputTarget.value.trim());
+        }
     }
 
     /** Handle award selection from search results. */
@@ -298,6 +350,8 @@ class AwardsRecommendationAddForm extends Controller {
     connect() {
         this.allAwards = null;
         this.searchDebounceTimer = null;
+        this.currentPage = 1;
+        this.resultsPerPage = 10;
 
         // Load all awards if search input exists
         if (this.hasSearchInputTarget) {
