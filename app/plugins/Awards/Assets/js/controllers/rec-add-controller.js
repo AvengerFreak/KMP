@@ -160,7 +160,7 @@ class AwardsRecommendationAddForm extends Controller {
         }
     }
 
-    /** Update the award dropdown with formatted options. */
+    /** Update the award dropdown with formatted options grouped by domain. */
     updateAwardDropdown(awardOptions) {
         const container = this.awardDescriptionsTarget;
         container.innerHTML = '';
@@ -174,76 +174,76 @@ class AwardsRecommendationAddForm extends Controller {
             return;
         }
 
-        // Create tab interface for search results
-        const tabButtons = document.createElement('ul');
-        tabButtons.classList.add('nav', 'nav-pills');
-        tabButtons.setAttribute('role', 'tablist');
-
-        const tabContent = document.createElement('div');
-        tabContent.classList.add('tab-content', 'border', 'border-light-subtle', 'p-2');
-
-        this.awardTarget.value = '';
-        let isFirst = true;
-
-        awardOptions.forEach(option => {
-            const award = option.award;
-
-            // Create tab button
-            const tabItem = document.createElement('li');
-            tabItem.classList.add('nav-item');
-            tabItem.setAttribute('role', 'presentation');
-
-            const button = document.createElement('button');
-            button.classList.add('nav-link');
-            if (isFirst) {
-                button.classList.add('active');
+        // Group awards by domain
+        const groupedByDomain = awardOptions.reduce((groups, option) => {
+            const domain = option.award.domain_name;
+            const domainId = option.award.domain_id;
+            if (!groups[domain]) {
+                groups[domain] = { domainId, awards: [] };
             }
-            button.setAttribute('data-action', 'click->awards-rec-add#selectAwardFromSearch');
-            button.setAttribute('id', `award_${award.id}_btn`);
-            button.setAttribute('data-bs-toggle', 'tab');
-            button.setAttribute('data-bs-target', `#award_${award.id}`);
-            button.setAttribute('data-award-id', award.id);
-            button.setAttribute('data-domain-id', award.domain_id);
-            button.setAttribute('data-award-data', JSON.stringify(award));
-            button.textContent = award.name;
+            groups[domain].awards.push(option);
+            return groups;
+        }, {});
 
-            tabItem.appendChild(button);
-            tabButtons.appendChild(tabItem);
+        // Create grouped list
+        const wrapper = document.createElement('div');
+        wrapper.className = 'award-search-results';
 
-            // Create tab content panel
-            const tabPane = document.createElement('div');
-            tabPane.classList.add('tab-pane', 'fade');
-            if (isFirst) {
-                tabPane.classList.add('show', 'active');
-            }
-            tabPane.setAttribute('id', `award_${award.id}`);
-            tabPane.setAttribute('role', 'tabpanel');
+        Object.entries(groupedByDomain).forEach(([domainName, group]) => {
+            // Domain header
+            const domainHeader = document.createElement('h6');
+            domainHeader.className = 'mt-3 mb-2 text-muted fw-bold';
+            domainHeader.textContent = domainName;
+            wrapper.appendChild(domainHeader);
 
-            const description = document.createElement('p');
-            description.className = 'mb-0';
-            description.innerHTML = award.description || '<em>No description available.</em>';
+            // Award list for this domain
+            const awardList = document.createElement('div');
+            awardList.className = 'list-group mb-3';
 
-            const category = document.createElement('small');
-            category.className = 'text-muted d-block mt-2';
-            category.textContent = `Category: ${award.domain_name}`;
+            group.awards.forEach(option => {
+                const award = option.award;
+                const listItem = document.createElement('button');
+                listItem.className = 'list-group-item list-group-item-action';
+                listItem.setAttribute('type', 'button');
+                listItem.setAttribute('data-action', 'click->awards-rec-add#selectAwardFromSearch');
+                listItem.setAttribute('data-award-id', award.id);
+                listItem.setAttribute('data-domain-id', award.domain_id);
+                listItem.setAttribute('data-award-data', JSON.stringify(award));
 
-            tabPane.appendChild(description);
-            tabPane.appendChild(category);
-            tabContent.appendChild(tabPane);
+                const awardName = document.createElement('div');
+                awardName.className = 'fw-bold';
+                awardName.textContent = award.name;
 
-            isFirst = false;
+                const awardLevel = document.createElement('small');
+                awardLevel.className = 'text-muted';
+                awardLevel.textContent = award.level_name || '';
+
+                listItem.appendChild(awardName);
+                listItem.appendChild(awardLevel);
+                awardList.appendChild(listItem);
+            });
+
+            wrapper.appendChild(awardList);
         });
 
-        container.appendChild(tabButtons);
-        container.appendChild(tabContent);
+        // Match count footer
+        const matchCount = document.createElement('div');
+        matchCount.className = 'text-muted small mt-2';
+        matchCount.textContent = `${awardOptions.length} match${awardOptions.length !== 1 ? 'es' : ''}`;
+        wrapper.appendChild(matchCount);
+
+        container.appendChild(wrapper);
     }
 
     /** Handle award selection from search results. */
     selectAwardFromSearch(event) {
         event.preventDefault();
-        const awardId = event.target.dataset.awardId;
-        const domainId = event.target.dataset.domainId;
-        const awardData = JSON.parse(event.target.dataset.awardData);
+        const button = event.target.closest('[data-award-id]');
+        if (!button) return;
+
+        const awardId = button.dataset.awardId;
+        const domainId = button.dataset.domainId;
+        const awardData = JSON.parse(button.dataset.awardData);
 
         // Set award value and populate options with award data for populateSpecialties
         this.awardTarget.value = awardId;
@@ -265,7 +265,7 @@ class AwardsRecommendationAddForm extends Controller {
         this.updateGatherings(awardId);
 
         // Announce to screen readers
-        const awardName = event.target.textContent;
+        const awardName = button.querySelector('.fw-bold').textContent;
         this.announceToScreenReader(`${awardName} selected`);
     }
 

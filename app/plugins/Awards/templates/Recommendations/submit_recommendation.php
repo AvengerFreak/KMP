@@ -108,9 +108,10 @@ $this->KMP->endBlock(); ?>
                     ?>
                     <div class="mb-3">
                         <label class="form-label" for="award_search">Find an Award</label>
-                        <div class="input-group">
+                        <div class="input-group flex-nowrap">
                             <select
                                 class="form-select"
+                                style="max-width: 140px;"
                                 id="award_domain_filter"
                                 data-awards-rec-add-target="domainFilter"
                                 data-action="change->awards-rec-add#onDomainFilterChange"
