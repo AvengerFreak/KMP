@@ -160,7 +160,7 @@ class AwardsRecommendationAddForm extends Controller {
         }
     }
 
-    /** Update the award dropdown with formatted options grouped by domain. */
+    /** Update the award dropdown with formatted options grouped by domain, limited to 10 total. */
     updateAwardDropdown(awardOptions) {
         const container = this.awardDescriptionsTarget;
         container.innerHTML = '';
@@ -174,8 +174,11 @@ class AwardsRecommendationAddForm extends Controller {
             return;
         }
 
+        // Limit to 10 awards total
+        const displayOptions = awardOptions.slice(0, 10);
+
         // Group awards by domain
-        const groupedByDomain = awardOptions.reduce((groups, option) => {
+        const groupedByDomain = displayOptions.reduce((groups, option) => {
             const domain = option.award.domain_name;
             const domainId = option.award.domain_id;
             if (!groups[domain]) {
@@ -231,7 +234,8 @@ class AwardsRecommendationAddForm extends Controller {
         // Match count footer
         const matchCount = document.createElement('div');
         matchCount.className = 'text-muted small mt-2';
-        matchCount.textContent = `${awardOptions.length} match${awardOptions.length !== 1 ? 'es' : ''}`;
+        const shown = Math.min(awardOptions.length, 10);
+        matchCount.textContent = `${shown} of ${awardOptions.length} match${awardOptions.length !== 1 ? 'es' : ''}`;
         wrapper.appendChild(matchCount);
 
         container.appendChild(wrapper);
