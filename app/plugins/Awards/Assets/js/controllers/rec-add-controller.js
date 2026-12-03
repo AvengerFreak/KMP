@@ -170,7 +170,7 @@ class AwardsRecommendationAddForm extends Controller {
 
         if (awardOptions.length === 0) {
             const noResults = document.createElement('div');
-            noResults.className = 'alert alert-info';
+            noResults.className = 'dropdown-item text-muted';
             noResults.textContent = 'No awards match your search.';
             container.appendChild(noResults);
             this.awardTarget.value = '';
@@ -194,14 +194,14 @@ class AwardsRecommendationAddForm extends Controller {
             return groups;
         }, {});
 
-        // Create grouped list with domain headers in a white box connected to search bar
-        const wrapper = document.createElement('div');
-        wrapper.className = 'award-search-results border border-light-subtle rounded bg-white';
+        // Create dropdown menu structure
+        const dropdownMenu = document.createElement('div');
+        dropdownMenu.className = 'dropdown-menu show w-100 p-2';
 
         Object.entries(groupedByDomain).forEach(([domainName, group]) => {
             // Domain header
             const domainHeader = document.createElement('h6');
-            domainHeader.className = 'mt-3 mb-2 text-muted fw-bold';
+            domainHeader.className = 'dropdown-header text-muted fw-bold';
             // Format as "Kingdom · Chivalric" if not already
             if (!domainName.includes('·')) {
                 const parts = domainName.split(' ');
@@ -213,47 +213,44 @@ class AwardsRecommendationAddForm extends Controller {
             } else {
                 domainHeader.textContent = domainName;
             }
-            wrapper.appendChild(domainHeader);
+            dropdownMenu.appendChild(domainHeader);
 
             // Award list for this domain
-            const awardList = document.createElement('div');
-            awardList.className = 'list-group mb-3';
-
             group.awards.forEach(option => {
                 const award = option.award;
                 const listItem = document.createElement('button');
-                listItem.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+                listItem.className = 'dropdown-item d-flex justify-content-between align-items-center';
                 listItem.setAttribute('type', 'button');
                 listItem.setAttribute('data-action', 'click->awards-rec-add#selectAwardFromSearch');
                 listItem.setAttribute('data-award-id', award.id);
                 listItem.setAttribute('data-domain-id', award.domain_id);
                 listItem.setAttribute('data-award-data', JSON.stringify(award));
 
-                const awardName = document.createElement('div');
+                const awardName = document.createElement('span');
                 awardName.className = 'fw-bold';
                 awardName.textContent = award.name;
-                awardName.style.whiteSpace = 'normal';
-                awardName.style.overflow = 'visible';
 
                 const awardLevel = document.createElement('small');
-                awardLevel.className = 'text-muted';
+                awardLevel.className = 'text-muted ms-2';
                 awardLevel.textContent = award.level_name || '';
 
                 listItem.appendChild(awardName);
                 listItem.appendChild(awardLevel);
-                awardList.appendChild(listItem);
+                dropdownMenu.appendChild(listItem);
             });
-
-            wrapper.appendChild(awardList);
         });
 
-        // Pagination controls
+        // Pagination controls as dropdown divider
         if (totalPages > 1) {
+            const divider = document.createElement('div');
+            divider.className = 'dropdown-divider';
+            dropdownMenu.appendChild(divider);
+
             const pagination = document.createElement('div');
-            pagination.className = 'd-flex justify-content-between align-items-center mt-3 pt-2 border-top';
+            pagination.className = 'd-flex justify-content-between align-items-center px-2';
 
             const prevButton = document.createElement('button');
-            prevButton.className = 'btn btn-sm btn-outline-secondary';
+            prevButton.className = 'btn btn-sm btn-link text-decoration-none';
             prevButton.textContent = 'Previous';
             prevButton.disabled = this.currentPage === 1;
             prevButton.setAttribute('data-action', 'click->awards-rec-add#previousPage');
@@ -263,7 +260,7 @@ class AwardsRecommendationAddForm extends Controller {
             pageInfo.textContent = `${startIndex + 1}-${endIndex} of ${awardOptions.length}`;
 
             const nextButton = document.createElement('button');
-            nextButton.className = 'btn btn-sm btn-outline-secondary';
+            nextButton.className = 'btn btn-sm btn-link text-decoration-none';
             nextButton.textContent = 'Next';
             nextButton.disabled = this.currentPage === totalPages;
             nextButton.setAttribute('data-action', 'click->awards-rec-add#nextPage');
@@ -271,16 +268,20 @@ class AwardsRecommendationAddForm extends Controller {
             pagination.appendChild(prevButton);
             pagination.appendChild(pageInfo);
             pagination.appendChild(nextButton);
-            wrapper.appendChild(pagination);
+            dropdownMenu.appendChild(pagination);
         }
 
         // Match count footer
-        const matchCount = document.createElement('div');
-        matchCount.className = 'text-muted small mt-2';
-        matchCount.textContent = `${awardOptions.length} match${awardOptions.length !== 1 ? 'es' : ''} total`;
-        wrapper.appendChild(matchCount);
+        const footerDivider = document.createElement('div');
+        footerDivider.className = 'dropdown-divider';
+        dropdownMenu.appendChild(footerDivider);
 
-        container.appendChild(wrapper);
+        const matchCount = document.createElement('div');
+        matchCount.className = 'dropdown-item text-muted small';
+        matchCount.textContent = `${awardOptions.length} match${awardOptions.length !== 1 ? 'es' : ''} total`;
+        dropdownMenu.appendChild(matchCount);
+
+        container.appendChild(dropdownMenu);
     }
 
     /** Go to previous page of results. */

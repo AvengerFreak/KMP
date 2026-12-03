@@ -75,39 +75,47 @@ $this->KMP->endBlock(); ?>
         <!-- Unified award search with domain filter -->
         <div class="mb-3">
             <label class="form-label" for="award_search">Find an Award</label>
-            <div class="input-group flex-nowrap">
-                <select
-                    class="form-select"
-                    style="max-width: 140px;"
-                    id="award_domain_filter"
-                    data-awards-rec-add-target="domainFilter"
-                    data-action="change->awards-rec-add#onDomainFilterChange"
-                    aria-label="Filter by award domain"
-                >
-                    <option value="">All Domains</option>
-                    <?php foreach ($awardsDomains as $domainId => $domainName): ?>
-                        <option value="<?= $domainId ?>"><?= h($domainName) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <input
-                    type="text"
-                    class="form-control"
-                    id="award_search"
-                    placeholder="Search awards by name..."
-                    data-awards-rec-add-target="searchInput"
-                    data-action="keyup->awards-rec-add#onSearchInput"
-                    autocomplete="off"
-                    aria-label="Search awards"
-                />
-                <button
-                    class="btn btn-outline-secondary"
-                    type="button"
-                    id="clear-search"
-                    data-action="click->awards-rec-add#clearSearch"
-                    aria-label="Clear search"
-                >
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+            <div class="dropdown">
+                <div class="input-group flex-nowrap">
+                    <select
+                        class="form-select"
+                        style="max-width: 140px;"
+                        id="award_domain_filter"
+                        data-awards-rec-add-target="domainFilter"
+                        data-action="change->awards-rec-add#onDomainFilterChange"
+                        aria-label="Filter by award domain"
+                    >
+                        <option value="">All Domains</option>
+                        <?php foreach ($awardsDomains as $domainId => $domainName): ?>
+                            <option value="<?= $domainId ?>"><?= h($domainName) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="award_search"
+                        placeholder="Search awards by name..."
+                        data-awards-rec-add-target="searchInput"
+                        data-action="keyup->awards-rec-add#onSearchInput"
+                        autocomplete="off"
+                        aria-label="Search awards"
+                    />
+                    <button
+                        class="btn btn-outline-secondary"
+                        type="button"
+                        id="clear-search"
+                        data-action="click->awards-rec-add#clearSearch"
+                        aria-label="Clear search"
+                    >
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div
+                    id="award-search-results"
+                    data-awards-rec-add-target="awardDescriptions"
+                    role="listbox"
+                    aria-label="Award search results"
+                ></div>
             </div>
             <small class="form-text text-muted">
                 Select a domain to filter, or search by name across all awards
