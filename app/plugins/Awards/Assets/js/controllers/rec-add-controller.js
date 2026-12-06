@@ -382,6 +382,12 @@ class AwardsRecommendationAddForm extends Controller {
                 checkbox.disabled = true;
             });
         }
+
+        // Enable branch field initially so form can be submitted
+        if (this.hasBranchTarget) {
+            this.branchTarget.disabled = false;
+            this.branchTarget.hidden = false;
+        }
     }
 
     /** Fetch gatherings filtered by award and update checkboxes. */
@@ -600,8 +606,8 @@ class AwardsRecommendationAddForm extends Controller {
                 this.branchTarget.value = "";
                 break;
             case "award":
-                this.awardTarget.disabled = true;
-                this.awardTarget.value = "Select Award Type First";
+                // Award is now a hidden field, no need to disable it
+                this.awardTarget.value = "";
                 break;
             case "scaMember":
                 const hiddenTarget = this.scaMemberTarget?.querySelector?.('[data-ac-target="hidden"]');
