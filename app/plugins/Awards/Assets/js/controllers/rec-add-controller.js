@@ -65,7 +65,8 @@ class AwardsRecommendationAddForm extends Controller {
         this.searchInputTarget.value = '';
         this.domainFilterTarget.value = '';
         this.currentPage = 1;
-        this.updateAwardListBySearch('');
+        this.awardDescriptionsTarget.innerHTML = '';
+        this.awardTarget.value = '';
     }
 
     /** Handle domain filter change. */
@@ -167,6 +168,14 @@ class AwardsRecommendationAddForm extends Controller {
     updateAwardDropdown(awardOptions) {
         const container = this.awardDescriptionsTarget;
         container.innerHTML = '';
+
+        // Only show dropdown if there's a search term or domain filter
+        const searchTerm = this.searchInputTarget.value.trim();
+        const domainFilter = this.domainFilterTarget.value;
+
+        if (!searchTerm && !domainFilter) {
+            return;
+        }
 
         if (awardOptions.length === 0) {
             const noResults = document.createElement('div');
@@ -357,6 +366,11 @@ class AwardsRecommendationAddForm extends Controller {
         // Load all awards if search input exists
         if (this.hasSearchInputTarget) {
             this.loadAllAwards();
+        }
+
+        // Ensure dropdown is hidden on page load
+        if (this.hasAwardDescriptionsTarget) {
+            this.awardDescriptionsTarget.innerHTML = '';
         }
 
         this.notFoundTarget.checked = false;

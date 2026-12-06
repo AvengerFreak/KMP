@@ -79,7 +79,7 @@ $this->KMP->endBlock(); ?>
                 <div class="input-group flex-nowrap">
                     <select
                         class="form-select"
-                        style="max-width: 140px;"
+                        style="max-width: 180px;"
                         id="award_domain_filter"
                         data-awards-rec-add-target="domainFilter"
                         data-action="change->awards-rec-add#onDomainFilterChange"
