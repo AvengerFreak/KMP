@@ -59,6 +59,37 @@ class AwardsRecommendationAddForm extends Controller {
         }, 200);
     }
 
+    /** Handle keyboard navigation in search results. */
+    handleSearchKeydown(event) {
+        if (!this.hasAwardDescriptionsTarget) return;
+
+        const dropdownItems = this.awardDescriptionsTarget.querySelectorAll('[data-award-id]');
+        const currentIndex = Array.from(dropdownItems).indexOf(document.activeElement);
+
+        switch (event.key) {
+            case 'ArrowDown':
+                event.preventDefault();
+                if (currentIndex < dropdownItems.length - 1) {
+                    dropdownItems[currentIndex + 1].focus();
+                } else if (dropdownItems.length > 0) {
+                    dropdownItems[0].focus();
+                }
+                break;
+            case 'ArrowUp':
+                event.preventDefault();
+                if (currentIndex > 0) {
+                    dropdownItems[currentIndex - 1].focus();
+                } else if (dropdownItems.length > 0) {
+                    dropdownItems[dropdownItems.length - 1].focus();
+                }
+                break;
+            case 'Escape':
+                event.preventDefault();
+                this.clearSearch(event);
+                break;
+        }
+    }
+
     /** Clear search input and restore award list. */
     clearSearch(event) {
         event.preventDefault();

@@ -119,7 +119,7 @@ $this->KMP->endBlock(); ?>
                                     aria-label="Filter by award domain"
                                 >
                                     <option value="">All Domains</option>
-                                    <?php foreach ($awardsDomains as $domainId => $domainName): ?>
+                                    <?php foreach ($awardsDomains as $domainId => $domainName) : ?>
                                         <option value="<?= $domainId ?>"><?= h($domainName) ?></option>
                                     <?php endforeach; ?>
                                 </select>
@@ -129,7 +129,7 @@ $this->KMP->endBlock(); ?>
                                     id="award_search"
                                     placeholder="Search awards by name..."
                                     data-awards-rec-add-target="searchInput"
-                                    data-action="keyup->awards-rec-add#onSearchInput"
+                                    data-action="keyup->awards-rec-add#onSearchInput keydown->awards-rec-add#handleSearchKeydown"
                                     autocomplete="off"
                                     aria-label="Search awards"
                                 />

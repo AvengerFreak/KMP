@@ -96,7 +96,7 @@ $this->KMP->endBlock(); ?>
                         id="award_search"
                         placeholder="Search awards by name..."
                         data-awards-rec-add-target="searchInput"
-                        data-action="keyup->awards-rec-add#onSearchInput"
+                        data-action="keyup->awards-rec-add#onSearchInput keydown->awards-rec-add#handleSearchKeydown"
                         autocomplete="off"
                         aria-label="Search awards"
                     />
