@@ -63,7 +63,7 @@ $this->KMP->endBlock(); ?>
             'branch_id',
             $branches,
             "Member Of",
-            true,
+            false,
             false,
             [
                 'data-awards-rec-add-target' => 'branch',
