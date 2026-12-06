@@ -122,37 +122,15 @@ $this->KMP->endBlock(); ?>
             </small>
         </div>
 
-        <!-- ARIA live region for search result announcements to screen readers -->
-        <div
-            id="award-search-results"
-            role="status"
-            aria-live="polite"
-            aria-label="Award search results"
-            class="sr-only"
-        ></div>
-
         <?php
         // Hidden domain field for form submission
         echo $this->Form->hidden('domain_id', [
             'data-awards-rec-add-target' => 'hiddenDomainId',
+        ]);
+        // Hidden award field populated by search selection
+        echo $this->Form->hidden('award_id', [
+            'data-awards-rec-add-target' => 'award',
         ]); ?>
-        <div class="role p-3" id="award_descriptions" data-awards-rec-add-target="awardDescriptions">
-
-        </div>
-        <?php
-        echo $this->KMP->comboBoxControl(
-            $this->Form,
-            'award_name',
-            'award_id',
-            ["Select Award Type First" => "Select Award Type First"],
-            "Award",
-            true,
-            false,
-            [
-                'data-awards-rec-add-target' => 'award',
-                'data-action' => 'ready->awards-rec-add#acConnected change->awards-rec-add#populateSpecialties'
-            ]
-        );
         echo $this->KMP->comboBoxControl(
             $this->Form,
             'specialty',

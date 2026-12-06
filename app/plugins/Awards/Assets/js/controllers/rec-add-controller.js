@@ -158,10 +158,9 @@ class AwardsRecommendationAddForm extends Controller {
 
     /** Fallback to domain-based award loading if search fails. */
     fallbackToAwardsByDomain() {
-        const domainSelect = document.querySelector('[name="domain_id"]');
-        if (domainSelect && domainSelect.value) {
-            this.populateAwardDescriptions({ target: domainSelect });
-        }
+        // With the new search interface, we just clear and let the user search
+        this.awardDescriptionsTarget.innerHTML = '';
+        this.awardTarget.value = '';
     }
 
     /** Update the award dropdown with formatted options grouped by domain, with pagination. */
@@ -323,10 +322,11 @@ class AwardsRecommendationAddForm extends Controller {
         const domainId = button.dataset.domainId;
         const awardData = JSON.parse(button.dataset.awardData);
 
-        // Set award value and populate options with award data for populateSpecialties
+        // Set hidden award field value
         this.awardTarget.value = awardId;
-        this.awardTarget.options = [{ value: awardId, text: awardData.name, data: awardData }];
-        this.awardTarget.disabled = false;
+
+        // Store award data for populateSpecialties
+        this.awardTarget.dataset.awardData = JSON.stringify(awardData);
 
         // Set hidden domain field for form submission
         if (this.hasHiddenDomainIdTarget) {
@@ -382,14 +382,6 @@ class AwardsRecommendationAddForm extends Controller {
                 checkbox.disabled = true;
             });
         }
-    }
-
-    /** Handle award tab selection, populate specialties, and update gatherings. */
-    setAward(event) {
-        let awardId = event.target.dataset.awardId;
-        this.awardTarget.value = awardId;
-        this.populateSpecialties(event);
-        this.updateGatherings(awardId);
     }
 
     /** Fetch gatherings filtered by award and update checkboxes. */
@@ -500,95 +492,23 @@ class AwardsRecommendationAddForm extends Controller {
         return "";
     }
 
-    /** Fetch awards for domain and create tabbed selection interface. */
-    populateAwardDescriptions(event) {
-        let url = this.awardListUrlValue + "/" + event.target.value;
-        fetch(url, this.optionsForFetch())
-            .then(response => response.json())
-            .then(data => {
-                this.awardDescriptionsTarget.innerHTML = "";
-
-                let tabButtons = document.createElement("ul");
-                tabButtons.classList.add("nav", "nav-pills");
-                tabButtons.setAttribute("role", "tablist");
-
-                let tabContentArea = document.createElement("div");
-                tabContentArea.classList.add("tab-content");
-                tabContentArea.classList.add("border");
-                tabContentArea.classList.add("border-light-subtle");
-                tabContentArea.classList.add("p-2");
-
-                tabContentArea.innerHTML = "";
-                this.awardTarget.value = "";
-                let active = "active";
-                let show = "show";
-                let selected = "true";
-                let awardList = [];
-                if (data.length > 0) {
-                    data.forEach(function (award) {
-                        //create list item
-                        awardList.push({ value: award.id, text: award.name, data: award });
-                        //create tab info
-                        const tabButton = document.createElement("li");
-                        tabButton.classList.add("nav-item");
-                        tabButton.setAttribute("role", "presentation");
-                        const button = document.createElement("button");
-                        button.classList.add("nav-link");
-                        if (active == "active") {
-                            button.classList.add("active");
-                        }
-                        button.setAttribute("data-action", "click->awards-rec-add#setAward");
-                        button.setAttribute("id", "award_" + award.id + "_btn");
-                        button.setAttribute("data-bs-toggle", "tab");
-                        button.setAttribute("data-bs-target", "#award_" + award.id);
-                        button.setAttribute('data-award-id', award.id);
-                        button.setAttribute("type", "button");
-                        button.setAttribute("role", "tab");
-                        button.setAttribute("aria-controls", "award_" + award.id);
-                        button.setAttribute("aria-selected", selected);
-                        button.textContent = award.name;
-                        tabButton.appendChild(button);
-                        const tabContent = document.createElement("div");
-                        tabContent.classList.add("tab-pane");
-                        tabContent.classList.add("fade");
-                        if (show == "show") {
-                            tabContent.classList.add("show");
-                        }
-                        if (active == "active") {
-                            tabContent.classList.add("active");
-                        }
-                        tabContent.setAttribute("id", "award_" + award.id);
-                        tabContent.setAttribute("role", "tabpanel");
-                        tabContent.setAttribute("aria-labelledby", "award_" + award.id + "_btn");
-                        const description = typeof award.description === "string" ? award.description.trim() : "";
-                        tabContent.textContent = description ? `${award.name}: ${description}` : award.name;
-                        active = "";
-                        show = "";
-                        selected = "false";
-                        tabButtons.append(tabButton);
-                        tabContentArea.append(tabContent);
-
-                    });
-                    this.awardDescriptionsTarget.appendChild(tabButtons);
-                    this.awardDescriptionsTarget.appendChild(tabContentArea);
-                    this.awardTarget.options = awardList;
-                    this.awardTarget.disabled = false;
-                } else {
-                    this.awardTarget.options = [{ value: "No awards available", text: "No awards available" }];
-                    this.awardTarget.value = "No awards available";
-                    this.awardTarget.disabled = true;
-                }
-            });
-    }
     /** Update specialty dropdown based on selected award's configuration. */
     populateSpecialties(event) {
         let awardId = this.awardTarget.value;
-        let options = this.awardTarget.options;
-        let award = this.awardTarget.options.find(award => award.value == awardId);
+        let awardData = null;
         let specialtyArray = [];
 
-        // Defensive check: ensure award and award.data exist
-        if (!award || !award.data) {
+        // Try to get award data from dataset (set by search selection)
+        if (this.awardTarget.dataset.awardData) {
+            try {
+                awardData = JSON.parse(this.awardTarget.dataset.awardData);
+            } catch (e) {
+                console.error('Error parsing award data:', e);
+            }
+        }
+
+        // Defensive check: ensure award data exists
+        if (!awardData) {
             this.specialtyTarget.options = [{ value: "No specialties available", text: "No specialties available" }];
             this.specialtyTarget.value = "No specialties available";
             this.specialtyTarget.disabled = true;
@@ -597,8 +517,8 @@ class AwardsRecommendationAddForm extends Controller {
             return;
         }
 
-        if (award.data.specialties != null && award.data.specialties.length > 0) {
-            award.data.specialties.forEach(function (specialty) {
+        if (awardData.specialties != null && awardData.specialties.length > 0) {
+            awardData.specialties.forEach(function (specialty) {
                 specialtyArray.push({ value: specialty, text: specialty });
             });
             this.specialtyTarget.options = specialtyArray;
