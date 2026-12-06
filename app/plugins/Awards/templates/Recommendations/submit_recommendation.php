@@ -163,7 +163,7 @@ $this->KMP->endBlock(); ?>
                     // Hidden award field populated by search selection
                     echo $this->Form->hidden('award_id', [
                         'data-awards-rec-add-target' => 'award',
-                    ]); ?>
+                    ]);
                     echo $this->KMP->comboBoxControl(
                         $this->Form,
                         'specialty',
