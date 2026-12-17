@@ -680,6 +680,10 @@ class AppSettingsTable extends BaseTable
 
             return $this->assetUrl($name, $payload);
         }
+        if ($type === 'yaml' && is_string($value)) {
+            $parsed = yaml_parse($value);
+            return is_array($parsed) ? $parsed : $value;
+        }
         if ($type !== 'password') {
             return $value;
         }
